@@ -1,12 +1,24 @@
 import 'package:flutter/material.dart';
 
+import 'data/juz30.dart';
+import 'data/simpanan.dart';
+import 'layar/isi_nama.dart';
 import 'layar/splash.dart';
 import 'tema.dart';
 
-void main() => runApp(const BukitAmma());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(BukitAmma(
+    simpanan: await Simpanan.muat(),
+    juz: await muatJuz30(),
+  ));
+}
 
 class BukitAmma extends StatelessWidget {
-  const BukitAmma({super.key});
+  const BukitAmma({super.key, required this.simpanan, required this.juz});
+
+  final Simpanan simpanan;
+  final List<Surat> juz;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +31,19 @@ class BukitAmma extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Warna.hijau),
         textTheme: const TextTheme().apply(bodyColor: Warna.tinta),
       ),
-      home: const SplashLayar(),
+      // Di layar lebar (desktop, web) tampilan tetap selebar ponsel.
+      builder: (context, child) => ColoredBox(
+        color: Warna.malamTua,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: ClipRect(child: child),
+          ),
+        ),
+      ),
+      home: simpanan.nama.isEmpty
+          ? LayarNamaAnak(simpanan: simpanan, juz: juz)
+          : SplashLayar(simpanan: simpanan, juz: juz),
     );
   }
 }
