@@ -27,7 +27,7 @@ class Soal {
 typedef _Posisi = ({int surat, int ayat}); // indeks, mulai dari 0
 
 /// Harakat dan tanda waqaf, dibuang saat membandingkan dua ayat.
-final _tanda = RegExp(r'[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]');
+final _tanda = RegExp(r'[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08F2]');
 
 String _inti(String teks) => teks.replaceAll(_tanda, '').trim();
 
