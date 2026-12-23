@@ -19,7 +19,7 @@ Aplikasi membaca `assets/audio/[no_surat]/[no_ayat].mp3`, contoh `assets/audio/1
 
 1. Jalankan `python tool/unduh_audio.py` (butuh Python 3.9+ dan ffmpeg). Skrip ini mengunduh 37 rekaman per surat ke `tool/audio_mentah/`, lalu memotongnya per ayat.
 2. Untuk memotong ulang tanpa mengunduh: `python tool/potong_audio.py`. Rekaman lain juga bisa dipakai, asal nama file memuat nomor surat, misalnya `114.mp3`.
-3. Dengarkan hasilnya. Kalau batasnya meleset, perbaiki waktu di `tool/laporan/[no_surat].csv`, lalu jalankan `python tool/potong_audio.py 114 --laporan`.
+3. Dengarkan hasilnya. Kalau ada batas yang meleset, perbaiki waktunya di `tool/laporan/[no_surat].csv`, lalu jalankan `python tool/potong_audio.py 114`.
 
 Rekaman dari archive.org tidak mencantumkan lisensi. Dipakai pribadi saja; minta izin dulu sebelum aplikasi disebarkan.
 

@@ -7,11 +7,12 @@ Laporan : tool/laporan/[no_surat].csv
 
   python tool/potong_audio.py              semua surat yang ada
   python tool/potong_audio.py 114 113      surat tertentu
-  python tool/potong_audio.py 114 --laporan   potong ulang memakai waktu di CSV
-                                              (setelah waktunya diperbaiki manual)
+  python tool/potong_audio.py 114 --tebak-ulang   abaikan CSV, tebak batasnya lagi
 
-Batas ayat ditebak dari jeda sunyi dan panjang teks. Hasilnya WAJIB didengarkan,
-terutama baris bertanda PERIKSA. Butuh ffmpeg di PATH.
+Kalau CSV laporan sudah ada, waktu di CSV itulah yang dipakai. Jadi untuk
+memperbaiki batas ayat, ubah kolom mulai/selesai (detik) lalu jalankan lagi.
+Tanpa CSV, batas ditebak dari jeda sunyi dan panjang teks, dan hasilnya wajib
+didengarkan. Butuh ffmpeg di PATH.
 """
 import argparse
 import csv
@@ -123,7 +124,7 @@ def nomor_surat(nama):
 def main():
     p = argparse.ArgumentParser(description="Potong murotal per ayat")
     p.add_argument("surat", nargs="*", type=int)
-    p.add_argument("--laporan", action="store_true", help="pakai waktu dari CSV laporan")
+    p.add_argument("--tebak-ulang", action="store_true", help="abaikan CSV laporan, tebak batas lagi")
     p.add_argument("--ambang", type=float, default=-35, help="batas sunyi dalam dB (bawaan -35)")
     o = p.parse_args()
     data = {s["no"]: s for s in json.loads((AKAR / "assets/data/juz30.json").read_text("utf-8"))}
@@ -142,7 +143,7 @@ def main():
             gagal += 1
             continue
         s, lap = data[no], LAPORAN / f"{no}.csv"
-        if o.laporan:
+        if lap.exists() and not o.tebak_ulang:
             with lap.open(encoding="utf-8-sig", newline="") as f:
                 baris = [(float(r["mulai"]), float(r["selesai"]), r["status"]) for r in csv.DictReader(f)]
             if len(baris) != len(s["ayat"]):
@@ -164,7 +165,7 @@ def main():
         tujuan = AUDIO / str(no)
         tujuan.mkdir(parents=True, exist_ok=True)
         for k, (a, b, _) in enumerate(baris):
-            awal = max(0, a - 0.08, (baris[k - 1][1] + a) / 2 if k else 0)
+            awal = max(0, a - 0.15, (baris[k - 1][1] + a) / 2 if k else 0)
             akhir = min(b + 0.25, (b + baris[k + 1][0]) / 2) if k + 1 < len(baris) else b + 0.25
             ffmpeg("-y", "-i", berkas[no], "-ss", f"{awal:.3f}", "-to", f"{akhir:.3f}", "-vn",
                    "-map_metadata", "-1", "-c:a", "libmp3lame", "-q:a", "3", tujuan / f"{k + 1}.mp3")
