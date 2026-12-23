@@ -56,6 +56,7 @@ Ketuk sapaan di Splash untuk ganti nama.
 |---|---|
 | Teks ayat | `assets/data/juz30.json` |
 | Audio per ayat | `assets/audio/{noSurat}/{noAyat}.mp3` |
+| Hening pembuka daftar putar | `assets/audio/hening.mp3` |
 | Gambar splash | `assets/images/splash.svg`, `splash_matahari.svg` |
 | Huruf | `assets/fonts/` |
 
