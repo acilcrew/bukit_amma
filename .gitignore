@@ -126,3 +126,6 @@ app.*.symbols
 *.iml
 tool/audio_mentah/*
 !tool/audio_mentah/.gitkeep
+
+# Cache Kotlin
+android/.kotlin/

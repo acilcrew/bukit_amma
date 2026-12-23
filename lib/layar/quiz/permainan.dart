@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../../data/juz30.dart';
 import '../../data/simpanan.dart';
 import '../../logika/quiz.dart';
+import '../../logika/suara.dart';
 import '../../tema.dart';
 import '../../widget/gambar.dart';
 import '../../widget/tombol.dart';
@@ -42,7 +43,9 @@ class _PermainanLayarState extends State<PermainanLayar> {
   @override
   void initState() {
     super.initState();
-    _selesai = _player.onPlayerComplete.listen((_) {
+    _selesai = _player.processingStateStream.listen((s) {
+      if (s != ProcessingState.completed) return;
+      _player.pause();
       if (mounted) setState(() => _bunyi = false);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => _bunyikan());
@@ -63,7 +66,11 @@ class _PermainanLayarState extends State<PermainanLayar> {
       _tanpaSuara = false;
     });
     try {
-      await _player.play(AssetSource(pathAudio(soal.surat.no, soal.noAyat)));
+      final path = pathAudio(soal.surat.no, soal.noAyat);
+      if (!await adaSuara(path)) throw StateError('$path tidak ada');
+      await muatSuara(_player, [path]);
+      if (!mounted || soal != _quiz.soal || _quiz.sudahJawab) return;
+      unawaited(_player.play());
     } catch (_) {
       if (!mounted || soal != _quiz.soal) return;
       setState(() {
@@ -75,7 +82,7 @@ class _PermainanLayarState extends State<PermainanLayar> {
 
   void _jawab(int i) {
     if (_quiz.sudahJawab || _tanyaAkhir) return;
-    _player.stop();
+    _player.pause();
     setState(() {
       _quiz.pilih(i);
       _bunyi = false;

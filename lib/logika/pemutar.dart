@@ -1,11 +1,15 @@
 import 'dart:async';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../data/juz30.dart';
+import 'suara.dart';
 
 /// Memutar ayat-ayat satu surat, lengkap dengan pengulangan.
+///
+/// Sisa surat dimuat sebagai satu daftar putar, supaya jalur audio tidak
+/// dibuka ulang di tiap ayat dan awal bacaan tidak hilang.
 class PemutarAyat extends ChangeNotifier {
   PemutarAyat({
     required this.surat,
@@ -15,9 +19,14 @@ class PemutarAyat extends ChangeNotifier {
   })  : indeks = mulai,
         sisa = ulang {
     _langganan = [
-      _player.onPlayerComplete.listen((_) => _ayatSelesai()),
-      _player.onDurationChanged.listen((d) => _durasi = d),
-      _player.onPositionChanged.listen(_posisiBerubah),
+      _player.processingStateStream.listen((s) {
+        if (s == ProcessingState.completed && _urutan.isNotEmpty) {
+          _ayatSelesai();
+        }
+      }),
+      _player.currentIndexStream.listen(_itemBerubah),
+      _player.positionStream.listen(_posisiBerubah),
+      _player.errorStream.listen((_) => _gagal(_permintaan)),
     ];
   }
 
@@ -37,7 +46,10 @@ class PemutarAyat extends ChangeNotifier {
   double progres = 0; // 0..1 di dalam ayat aktif
   String? pesan;
 
-  Duration _durasi = Duration.zero;
+  /// Indeks ayat tiap item daftar putar; item 0 (hening) bernilai -1.
+  /// Kosong selama daftar baru belum selesai dimuat.
+  List<int> _urutan = const [];
+  bool _ulangBerubah = false; // daftar putar perlu disusun ulang
   int _permintaan = 0; // untuk mengabaikan hasil play yang sudah basi
   bool _mati = false;
 
@@ -47,17 +59,57 @@ class PemutarAyat extends ChangeNotifier {
     if (!ulangi) sisa = ulang;
     main = true;
     _dijeda = false;
+    _ulangBerubah = false;
+    _urutan = const [];
     progres = 0;
     pesan = null;
     _kabari();
     try {
-      await _player.play(AssetSource(pathAudio(surat.no, indeks + 1)));
-    } catch (_) {
+      await _player.pause();
+      final urutan = <int>[-1];
+      final paths = <String>[];
+      final akhir = lanjutOtomatis ? surat.ayat.length - 1 : indeks;
+      for (var a = indeks; a <= akhir; a++) {
+        final path = pathAudio(surat.no, a + 1);
+        if (!await adaSuara(path)) break;
+        final kali = a == indeks ? sisa : ulang;
+        for (var n = 0; n < kali; n++) {
+          urutan.add(a);
+          paths.add(path);
+        }
+      }
       if (permintaan != _permintaan) return;
-      main = false;
-      pesan = 'Suara ayat ${indeks + 1} belum tersedia';
-      _kabari();
+      if (paths.isEmpty) return _gagal(permintaan);
+      await muatSuara(_player, paths);
+      if (permintaan != _permintaan) return;
+      _urutan = urutan;
+      if (main) unawaited(_player.play());
+    } catch (_) {
+      _gagal(permintaan);
     }
+  }
+
+  void _gagal(int permintaan) {
+    if (_mati || permintaan != _permintaan) return;
+    main = false;
+    _dijeda = false;
+    _urutan = const [];
+    pesan = 'Suara ayat ${indeks + 1} belum tersedia';
+    _kabari();
+  }
+
+  /// Daftar putar pindah ke item berikutnya: ayat baru atau ulangan.
+  void _itemBerubah(int? item) {
+    if (item == null || item < 2 || item >= _urutan.length) return;
+    if (_ulangBerubah) return _ayatSelesai();
+    if (_urutan[item] == indeks) {
+      sisa--;
+    } else {
+      indeks = _urutan[item];
+      sisa = ulang;
+    }
+    progres = 0;
+    _kabari();
   }
 
   Future<void> putarAtauJeda() async {
@@ -70,7 +122,7 @@ class PemutarAyat extends ChangeNotifier {
       main = true;
       _dijeda = false;
       _kabari();
-      await _player.resume();
+      if (_urutan.isNotEmpty) unawaited(_player.play());
     } else {
       await putar();
     }
@@ -81,25 +133,29 @@ class PemutarAyat extends ChangeNotifier {
     if (ke < 0 || ke >= surat.ayat.length) return;
     if (main) return putar(ke);
     _permintaan++;
+    _urutan = const [];
     indeks = ke;
     sisa = ulang;
     _dijeda = false;
     progres = 0;
     pesan = null;
     _kabari();
-    await _player.stop();
+    await _player.pause();
   }
 
   void gantiUlang() {
     const urutan = {1: 3, 3: 5, 5: 7, 7: 1};
     ulang = urutan[ulang]!;
     sisa = ulang;
+    _ulangBerubah = true;
     _kabari();
   }
 
   void _posisiBerubah(Duration posisi) {
-    if (!main || _durasi == Duration.zero) return;
-    progres = (posisi.inMilliseconds / _durasi.inMilliseconds).clamp(0, 1);
+    final durasi = _player.duration?.inMilliseconds ?? 0;
+    if (!main || _urutan.isEmpty || durasi == 0) return;
+    if (_player.currentIndex == 0) return; // masih hening pembuka
+    progres = (posisi.inMilliseconds / durasi).clamp(0, 1);
     _kabari();
   }
 
@@ -115,6 +171,8 @@ class PemutarAyat extends ChangeNotifier {
       sisa = ulang;
       main = false;
       progres = 0;
+      _urutan = const [];
+      _player.pause();
       _kabari();
     }
   }

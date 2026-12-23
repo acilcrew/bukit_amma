@@ -15,6 +15,7 @@ lib/
   logika/                 Tanpa tampilan
     pemutar.dart          PemutarAyat: putar, jeda, ulang, lanjut ayat
     quiz.dart             PermainanQuiz: soal, pengecoh, lentera, skor
+    suara.dart            Muat daftar putar (just_audio), cek file audio ada
   widget/
     tombol.dart           TombolBesar, TombolBulat, TombolKontrol, KepalaLayar
     gambar.dart           LatarSvg, bungkusSvg(), Lentera
