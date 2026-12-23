@@ -9,6 +9,9 @@ const _emailKontak = '[EMAIL KONTAK]'; // TODO: isi sebelum rilis
 const _sumberAudio =
     'archive.org/details/murottal-anak-juz-30-metode-ummi';
 
+/// Samakan dengan versi yang dicetak tool/unduh_arti.py.
+const _versiArti = '1.0.1';
+
 const _kebijakan = [
   'Bukit Amma dibuat untuk membantu anak menghafal Juz 30. Aplikasi ini tidak '
       'meminta pendaftaran akun, tidak menampilkan iklan, dan tidak melacak '
@@ -103,6 +106,18 @@ class _TentangLayarState extends State<TentangLayar> {
                             ),
                           ),
                         ),
+                      ),
+                    ),
+                    _butir(
+                      'Terjemahan',
+                      const Text(
+                        'Kementerian Agama RI, dari QuranEnc.com '
+                        'versi $_versiArti',
+                        style: TextStyle(
+                            fontSize: 17,
+                            height: 1.45,
+                            fontWeight: FontWeight.w700,
+                            color: Warna.tinta),
                       ),
                     ),
                     const Divider(height: 24, thickness: 2, color: Warna.garis),

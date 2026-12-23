@@ -134,23 +134,39 @@ class _PutarSuratLayarState extends State<PutarSuratLayar> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: sembunyi
-                          ? (aktif ? Warna.garis : Warna.bayangan)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: ExcludeSemantics(
-                      excluding: sembunyi,
-                      child: Text(_ayat[k],
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.right,
-                          style: mushaf(34,
-                              warna:
-                                  sembunyi ? Colors.transparent : Warna.tinta)),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: sembunyi
+                              ? (aktif ? Warna.garis : Warna.bayangan)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: ExcludeSemantics(
+                          excluding: sembunyi,
+                          child: Text(_ayat[k],
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.right,
+                              style: mushaf(34,
+                                  warna:
+                                      sembunyi ? Colors.transparent : Warna.tinta)),
+                        ),
+                      ),
+                      // Tetap terlihat saat ayat ditutup, sebagai petunjuk.
+                      if (k < widget.surat.arti.length)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
+                          child: Text(widget.surat.arti[k],
+                              style: const TextStyle(
+                                  fontSize: 16,
+                                  height: 1.45,
+                                  fontStyle: FontStyle.italic,
+                                  color: Warna.tinta)),
+                        ),
+                    ],
                   ),
                 ),
               ],

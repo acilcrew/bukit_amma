@@ -80,5 +80,7 @@ flutter:
     - family: Andika
       fonts:
         - asset: assets/fonts/Andika-Regular.ttf
+        - asset: assets/fonts/Andika-Italic.ttf
+          style: italic
         - asset: assets/fonts/Andika-Bold.ttf
           weight: 700

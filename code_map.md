@@ -38,6 +38,7 @@ test/
 tool/
   unduh_audio.py          Unduh murotal mentah
   potong_audio.py         Potong jadi per ayat
+  unduh_arti.py           Isi terjemahan ke juz30.json
 ```
 
 ## Alur layar
@@ -65,8 +66,9 @@ Ketuk sapaan di Splash untuk ganti nama.
 - **Menambah audio:** taruh file sesuai pola di atas. Folder tiap surat sudah
   terdaftar di `pubspec.yaml`, jadi kode tidak perlu diubah. Selama file belum
   ada, layar menampilkan "belum tersedia".
-- **Menambah terjemahan:** isi kunci `"arti": [...]` pada surat di
-  `juz30.json`, satu teks per ayat. Muncul otomatis di layar per ayat.
+- **Terjemahan:** `python tool/unduh_arti.py` mengisi kunci `"arti": [...]`
+  tiap surat di `juz30.json`. Muncul otomatis di layar per ayat dan putar
+  surat. Teks dari QuranEnc.com tidak boleh diubah.
 
 ## Data tersimpan di perangkat
 
