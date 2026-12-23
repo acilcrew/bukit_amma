@@ -1,0 +1,79 @@
+name: bukit_amma
+description: Hafalan Juz 30 untuk anak dengan murotal metode Ummi.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  audioplayers: ^6.1.0
+  flutter_svg: ^2.0.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/juz30.json
+    - assets/images/splash.svg
+    - assets/audio/78/
+    - assets/audio/79/
+    - assets/audio/80/
+    - assets/audio/81/
+    - assets/audio/82/
+    - assets/audio/83/
+    - assets/audio/84/
+    - assets/audio/85/
+    - assets/audio/86/
+    - assets/audio/87/
+    - assets/audio/88/
+    - assets/audio/89/
+    - assets/audio/90/
+    - assets/audio/91/
+    - assets/audio/92/
+    - assets/audio/93/
+    - assets/audio/94/
+    - assets/audio/95/
+    - assets/audio/96/
+    - assets/audio/97/
+    - assets/audio/98/
+    - assets/audio/99/
+    - assets/audio/100/
+    - assets/audio/101/
+    - assets/audio/102/
+    - assets/audio/103/
+    - assets/audio/104/
+    - assets/audio/105/
+    - assets/audio/106/
+    - assets/audio/107/
+    - assets/audio/108/
+    - assets/audio/109/
+    - assets/audio/110/
+    - assets/audio/111/
+    - assets/audio/112/
+    - assets/audio/113/
+    - assets/audio/114/
+  fonts:
+    - family: Mushaf
+      fonts:
+        - asset: assets/fonts/ScheherazadeNew-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ScheherazadeNew-Bold.ttf
+          weight: 700
+    - family: Grandstander
+      fonts:
+        - asset: assets/fonts/Grandstander-800.ttf
+          weight: 800
+        - asset: assets/fonts/Grandstander-900.ttf
+          weight: 900
+    - family: Andika
+      fonts:
+        - asset: assets/fonts/Andika-Regular.ttf
+        - asset: assets/fonts/Andika-Bold.ttf
+          weight: 700
