@@ -9,6 +9,7 @@ import 'daftar_surat.dart';
 import 'isi_nama.dart';
 import 'peta.dart';
 import 'quiz/menu.dart';
+import 'tentang.dart';
 
 class SplashLayar extends StatelessWidget {
   const SplashLayar({super.key, required this.simpanan, required this.juz});
@@ -31,7 +32,7 @@ class SplashLayar extends StatelessWidget {
           _gambar('splash.svg'),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
+              padding: const EdgeInsets.fromLTRB(28, 20, 28, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -78,6 +79,26 @@ class SplashLayar extends StatelessWidget {
                       warnaTeks: Colors.white,
                       onTap: () => _buka(context,
                           MenuQuizLayar(simpanan: simpanan, juz: juz))),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => _buka(context, const TentangLayar()),
+                      // Latar hijau menutup jalan setapak di belakang teks.
+                      style: TextButton.styleFrom(
+                        backgroundColor: Warna.hijau,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                      ),
+                      child: const Text('Tentang Aplikasi',
+                          style: TextStyle(
+                              fontFamily: 'Andika',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                              decorationColor: Colors.white)),
+                    ),
+                  ),
                 ],
               ),
             ),

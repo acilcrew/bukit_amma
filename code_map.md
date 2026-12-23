@@ -26,6 +26,7 @@ lib/
     hafalan_ayat.dart     Hafalan per ayat
     daftar_surat.dart     Hafalan bebas: daftar surat
     putar_surat.dart      Hafalan bebas: putar otomatis satu surat
+    tentang.dart          Author, versi, sumber audio, kebijakan privasi
     quiz/
       menu.dart           Menu quiz dan isi nama pemain
       permainan.dart      Layar soal
@@ -44,6 +45,7 @@ tool/
 ```
 (belum ada nama) LayarNamaAnak -> Splash
 Splash -> Peta -> HafalanAyat
+       -> Tentang
        -> DaftarSurat -> PutarSurat
        -> MenuQuiz -> nama pemain -> Permainan -> Hasil
                    -> PapanLayar (juara / riwayat)
